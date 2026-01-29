@@ -1,16 +1,27 @@
 "use client";
 
+import { useState } from 'react';
 import { useAuth } from './AuthProvider';
 import styles from '../app/page.module.css'; // Corrected import path to consolidated styles
-import { LogOut, LayoutDashboard, BarChart3, PieChart, Settings, FileText, ChevronDown } from 'lucide-react';
+import { LogOut, LayoutDashboard, BarChart3, PieChart, Settings, FileText, ChevronDown, ChevronLeft } from 'lucide-react';
 
 export default function DashboardLayout({ children, slicers, onSlicerChange, availableFilters }) {
     const { signOut, user } = useAuth();
+    const [isCollapsed, setIsCollapsed] = useState(false);
 
     return (
         <div className={styles.container}>
             {/* Sidebar */}
-            <aside className={styles.sidebar}>
+            <aside className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ''}`}>
+
+                {/* Toggle Button */}
+                <button
+                    className={`${styles.toggleBtn} ${isCollapsed ? styles.rotated : ''}`}
+                    onClick={() => setIsCollapsed(!isCollapsed)}
+                >
+                    <ChevronLeft size={16} />
+                </button>
+
                 <div className={styles.logoArea}>
                     <div className={styles.logoIcon}>
                         <BarChart3 size={22} color="#fff" />
@@ -19,27 +30,30 @@ export default function DashboardLayout({ children, slicers, onSlicerChange, ava
                 </div>
 
                 <nav className={styles.navLinks}>
-                    <div className={`${styles.navItem} ${styles.active}`}>
+                    <div className={`${styles.navItem} ${styles.active}`} title="Dashboard">
                         <LayoutDashboard size={18} />
                         <span>Dashboard</span>
                     </div>
-                    <div className={styles.navItem}>
+                    <div className={styles.navItem} title="Reports">
                         <FileText size={18} />
                         <span>Reports</span>
                     </div>
-                    <div className={styles.navItem}>
+                    <div className={styles.navItem} title="Settings">
                         <Settings size={18} />
                         <span>Settings</span>
                     </div>
                 </nav>
 
                 <div className={styles.profileSection}>
-                    <div className={styles.userEmail}>
-                        {user?.email}
-                    </div>
+                    {!isCollapsed && (
+                        <div className={styles.userEmail}>
+                            {user?.email}
+                        </div>
+                    )}
                     <button
                         onClick={signOut}
                         className={styles.navItem}
+                        title="Sign Out"
                         style={{
                             width: '100%',
                             background: 'rgba(239, 68, 68, 0.1)',
@@ -50,7 +64,7 @@ export default function DashboardLayout({ children, slicers, onSlicerChange, ava
                         }}
                     >
                         <LogOut size={16} />
-                        <span>Sign Out</span>
+                        {!isCollapsed && <span>Sign Out</span>}
                     </button>
                 </div>
             </aside>
